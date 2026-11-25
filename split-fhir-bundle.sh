@@ -2,18 +2,19 @@
 # /cygdrive/c/Users/trichter/bin/fhir-bundle-split.sh
 function add2fn () {
 	IN="$1"
-    echo "add2fn  IN $IN" >&2
+    # echo "add2fn IN $IN" >&2
 	ADD="$2"
-    echo "add2fn ADD $ADD" >&2
+    # echo "add2fn ADD $ADD" >&2
 	ADD2=$(echo "$ADD" | sed -Ee 's#[^A-Za-z0-9._-]#-#g')
 	if [[ $IN == *"$ADD"* ]] ; then
 		OUT="${IN}";
 	else
 		OUT="${IN}_${ADD2}"
 	fi
-    echo "add2fn OUT $OUT" >&2
+    # echo "add2fn OUT $OUT" >&2
 	echo "$OUT"
 }
+
 function splt() {
 	echo -ne "splt $1\t"
 	FILE="$1"
@@ -40,25 +41,35 @@ function splt() {
 		echo "no bundle"
     	return 1
     fi
-	echo "found bundle"
+	echo -n "found bundle "
 	# split bundle into files
-    COUNT=0
-	jq -c '.entry[] | .resource' "$FILE" | while read -r RESOURCE ; do
-        # increase COUNT
-        COUNT=$((COUNT+1))
+	declare -A COUNTR
+	COUNT=0
+
+	while read -r RESOURCE; do
+		# increase COUNT
+		((COUNT++))
+
 		# get resourceType and id
-		RTYPE=$(echo "$RESOURCE" | jq -r .resourceType)
-		RID=$(echo "$RESOURCE" | jq -r .id)
+		RTYPE=$(jq -r .resourceType <<< "$RESOURCE")
+		((COUNTR["$RTYPE"]++))
+
+		RID=$(jq -r .id <<< "$RESOURCE")
+
 		# create filename
-		#FNAME="${DIRNAME}/${BASENAME}_${RTYPE}_${RID}.json"
-		#FNAME="${DIRNAME}/${BASENAME}_${COUNT}_${RTYPE}.json"
 		FNAME="${DIRNAME}/${BASENAME}_${COUNT}"
 		FNAME=$(add2fn "$FNAME" "$RTYPE")
 		FNAME="${FNAME}.json"
-		echo "writing $FNAME"
+
 		echo "$RESOURCE" > "$FNAME"
-    	echo
-	    # echo
+		echo -n "."
+
+	done < <(jq -c '.entry[] | .resource' "$FILE")
+	echo
+	echo "COUNT $COUNT"
+
+	for VALUE in "${!COUNTR[@]}"; do
+		echo "$VALUE ${COUNTR[$VALUE]}"
 	done
 	echo
 }
@@ -74,17 +85,17 @@ MAXDEPTH=1
 # * or find files in STARTDIR with EXTENSION and call splt for each file
 if [ "$#" -gt 0 ] ; then
     for FILE in "$@" ; do
-        echo "FILE $FILE"
+        # echo "FILE $FILE"
         splt "$FILE"
     done
 elif [ ! -t 0 ] ; then
     while IFS= read -r FILE; do
-        echo "FILE $FILE"
+        # echo "FILE $FILE"
         splt "$FILE"
     done
 else
     for FILE in $(find "$STARTDIR" -maxdepth "$MAXDEPTH" -type f -name "*.$EXTENSION" ) ; do
-        echo "FILE $FILE"
+        # echo "FILE $FILE"
         splt "$FILE"
     done
 fi

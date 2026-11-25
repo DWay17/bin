@@ -1,5 +1,5 @@
 #!/bin/sh
-function dosmtg() {
+function dosmtg {
 	FILE="$1"
 	echo "FILE $FILE"
 	FILE="${FILE%/}"
