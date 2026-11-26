@@ -13,6 +13,11 @@ function dosmtg {
 	echo "EXT $EXT"
 	BASENAME=`basename -s "."$EXT "$FILE"`
 	echo "BASENAME $BASENAME"
+	# skip if file has timestamp
+	if [[ "$FILENAME" =~ \.[0-9]{14}\. ]]; then
+		echo "skipping $FILE (already has timestamp)"
+		return 1
+	fi
 	if [ -f "$FILE" ]; then
 		s1=`ls -d --full-time -- "$FILE" | gawk '{print $6 "T" $7}'`
 		#echo $s1
