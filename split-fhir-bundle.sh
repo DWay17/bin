@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/env bash
 # /cygdrive/c/Users/trichter/bin/fhir-bundle-split.sh
 function add2fn () {
 	IN="$1"

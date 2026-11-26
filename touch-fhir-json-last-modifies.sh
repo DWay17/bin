@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/env bash
 # touch-json-last-modifies.sh
 
 function tch {

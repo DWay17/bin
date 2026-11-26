@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/env bash
 # /cygdrive/c/Users/trichter/bin/fhir-resource-rename.sh
 function add2fn () {
 	IN="$1"
