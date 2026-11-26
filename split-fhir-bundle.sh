@@ -9,7 +9,7 @@ function add2fn () {
 	if [[ $IN == *"$ADD"* ]] ; then
 		OUT="${IN}";
 	else
-		OUT="${IN}_${ADD2}"
+		OUT="${IN}-${ADD2}"
 	fi
     # echo "add2fn OUT $OUT" >&2
 	echo "$OUT"
@@ -74,9 +74,41 @@ function splt() {
 	echo
 }
 
-STARTDIR="."
-EXTENSION="json"
-MAXDEPTH=1
+while getopts "m:s:e:" option; do
+    case $option in
+        m)
+            MAXDEPTH="$OPTARG"
+            ;;
+        s)
+            STARTDIR="$OPTARG"
+            ;;
+        e)
+            EXTENSION="$OPTARG"
+            ;;
+        # help ? h
+        h|\?)
+            echo "Usage: $0 [-m maxdepth] [-s startdir] [-e ext]"
+            echo "  -m maxdepth: maximum depth for find (default: 5)"
+            echo "  -s startdir: starting directory for find (default: .)"
+            echo "  -e ext: file extension to search for (default: *)"
+            exit 0
+            ;;
+        :)
+            ;;
+    esac
+done
+# check for empty and set default
+if [ -z "$MAXDEPTH" ]; then
+    MAXDEPTH=1
+fi
+# check for empty and set default
+if [ -z "$STARTDIR" ]; then
+    STARTDIR="."
+fi
+# check for empty and set default
+if [ -z "$EXTENSION" ]; then
+    EXTENSION="json"
+fi
 
 # 
 # take file names from 
@@ -94,7 +126,8 @@ elif [ ! -t 0 ] ; then
         splt "$FILE"
     done
 else
-    for FILE in $(find "$STARTDIR" -maxdepth "$MAXDEPTH" -type f -name "*.$EXTENSION" ) ; do
+    find "$STARTDIR" -maxdepth "$MAXDEPTH" -type f -name "*.$EXTENSION" |
+    while IFS= read -r FILE; do
         # echo "FILE $FILE"
         splt "$FILE"
     done
