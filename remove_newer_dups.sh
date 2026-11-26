@@ -17,7 +17,7 @@ while getopts "m:s:e:" option; do
             STARTDIR="$OPTARG"
             ;;
         e)
-            EXT="$OPTARG"
+            EXTENSION="$OPTARG"
             ;;
         # help ? h
         h|\?)
@@ -41,17 +41,18 @@ if [ -z "$STARTDIR" ]; then
     STARTDIR="."
 fi
 # check for empty and set default
-if [ -z "$EXT" ]; then
-    EXT="*"
+if [ -z "$EXTENSION" ]; then
+    EXTENSION="*"
 fi
+
 echo "MAXDEPTH $MAXDEPTH"
 echo "STARTDIR $STARTDIR"
-echo "EXT $EXT"
+echo "EXTENSION $EXTENSION"
 
 OIFS="$IFS"
 IFS=$'\n'
 
-for f in $(find "$STARTDIR" -maxdepth "$MAXDEPTH" -type f -name "*.$EXT" | sort | gawk '!seen[$0]++' ); do
+for f in $(find "$STARTDIR" -maxdepth "$MAXDEPTH" -type f -name "*.$EXTENSION" | sort | gawk '!seen[$0]++' ); do
     echo -n "check for file $f ... "
     # if filename ends with ~ skip
     if [[ "$f" == *~ ]]; then

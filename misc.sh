@@ -890,6 +890,8 @@ ncdu ggic # (NCurses Disk Usage
 find . -regextype posix-extended -iregex ".*((.*compose.*\.y.?ml)|(Dockerfile)).*" -type f | xargs grep -E 'FROM|image' | grep -v "#" | sed -Ee 's/.*(FROM|image:) //g' | sed -E -e 's#^#docker pull #g' | gawk '!seen[$0]++'
 12
 
+find -iname '*.pem' | grep -v key | sed -Ee 's#^\./(.+)#certtool --fingerprint --hash=sha512 --infile=\1 ; certtool --fingerprint --hash=sha256 --infile=\1 #g'
+grep -iE 'thumb|finger' ../docker-compose.yml
 
 
 
