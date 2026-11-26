@@ -1,4 +1,5 @@
-#!/usr/bin/env sh
+#!/bin/env bash
+
 function convCall() {
 	BN="$1"
 	FT="$2"

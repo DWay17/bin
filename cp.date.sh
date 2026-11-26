@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/env bash
 function dosmtg {
 	FILE="$1"
 	echo "FILE $FILE"
