@@ -1,15 +1,28 @@
 #!/usr/bin/env -S jq -Mrf
-.entry[]?.resource
-| select(.resourceType == "Encounter")
+(
+  if .resourceType == "Bundle" then
+    .entry[]?.resource | select(.resourceType == "Encounter")
+  elif .resourceType == "Encounter" then
+    .
+  else
+    empty
+  end
+)
 | {
-    # id: .id,
+    id: .id,
+    status: .status,
+    class: (.class.code // .class.display),
     encounterPeriod: .period,
+    encounterStart: .period.start,
+    encounterEnd: .period.end,
     locations: [
       .location[]? | {
-        # locationRef: .location.reference,
-        # locationDisplay: .location.display,
         status: .status,
-        locationPeriod: .period
+        locationRef: .location.reference,
+        locationDisplay: .location.display,
+        locationPeriod: .period,
+        locationStart: .period.start,
+        locationEnd: .period.end
       }
     ]
   }
