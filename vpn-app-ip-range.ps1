@@ -6,8 +6,8 @@ $Port = 443
 # $targets = @(@{uri="https://dsf-management.imi.uni-muenster.de/"},@{@{uri="https://dsf-management-test.imi.uni-muenster.de/"},@{id="123.123.123.123"})
 $config = @{
     targets = @(
-        @{uri = "https://dsf-management.imi.uni-muenster.de/path?var=val"}
-        @{uri = "https://dsf-management-test.imi.uni-muenster.de/#test"}
+        @{uri = "https://dsf-management.imi.uni-muenster.de/path?var=val" }
+        @{uri = "https://dsf-management-test.imi.uni-muenster.de/#test" }
     )
 }
 # resolv IPs
@@ -18,9 +18,9 @@ foreach ($target in $config.targets) {
     $target.host = $uri.Host
     $ips = @(
         [System.Net.Dns]::GetHostAddresses($target.host) |
-            Where-Object { $_.AddressFamily -eq [System.Net.Sockets.AddressFamily]::InterNetwork } |
-            ForEach-Object { $_.IPAddressToString } |
-            Sort-Object -Unique
+        Where-Object { $_.AddressFamily -eq [System.Net.Sockets.AddressFamily]::InterNetwork } |
+        ForEach-Object { $_.IPAddressToString } |
+        Sort-Object -Unique
     )
     if ($ips.Count -eq 0) {
         Write-Warning "No IPv4 address found for $($target.host)"
@@ -46,13 +46,13 @@ function checkTarget {
     $ip = $target.ip
     # $ip
     $route = Find-NetRoute -RemoteIPAddress $target.ip 
-	Write-Host "route" 
-	# $route
-	$route | ForEach-Object {
-         Write-Host "Interface: $($_.InterfaceAlias), DestinationPrefix: $($_.DestinationPrefix), IPAddress: $($_.IPAddress), NextHop: $($_.NextHop), RouteMetric: $($_.RouteMetric)"
+    Write-Host "route" 
+    # $route
+    $route | ForEach-Object {
+        Write-Host "Interface: $($_.InterfaceAlias), DestinationPrefix: $($_.DestinationPrefix), IPAddress: $($_.IPAddress), NextHop: $($_.NextHop), RouteMetric: $($_.RouteMetric)"
     }
     $routeL1 = $route | Select-Object -Last 1
-	# Write-Host "routeL1" 
+    # Write-Host "routeL1" 
     # $routeL1
     Write-Host "Route for ${ip}: Interface $($routeL1.InterfaceAlias) ($($routeL1.NextHop))" -ForegroundColor Cyan
     
@@ -121,8 +121,8 @@ foreach ($ipAddress in $ipAddresses) {
         try {
             $whoisResult = whois $ipAddress
             $cidrMatch = $whoisResult |
-                Select-String -Pattern "CIDR:\s*(\d+\.\d+\.\d+\.\d+/\d+)" |
-                Select-Object -First 1
+            Select-String -Pattern "CIDR:\s*(\d+\.\d+\.\d+\.\d+/\d+)" |
+            Select-Object -First 1
             if ($cidrMatch) {
                 $cidr = $cidrMatch.Matches[0].Groups[1].Value
             }
@@ -168,27 +168,30 @@ elseif ($nextHopDG) {
 }
 elseif ($pointToPointIP) {
     $nextHop = $pointToPointIP.IPAddress 
-} else { 
-	Write-Host "No next hop found" -ForegroundColor Red; exit 
+}
+else { 
+    Write-Host "No next hop found" -ForegroundColor Red; exit 
 }
 Write-Host "nextHop $nextHop"
 # add routes as static routes to routing table
 # $rangeList = @()
-# if (false) 
 # exit
-foreach ($cidr in $rangeList) {
-    Write-Host "Adding route for $cidr via $nextHop"
-    New-NetRoute -DestinationPrefix $cidr -InterfaceIndex $adapter.ifIndex -NextHop $nextHop -RouteMetric 1 -AddressFamily IPv4 -PolicyStore ActiveStore
-    # -PolicyStore ActiveStore
-}
-# if (false) 
+if ($true) 
 {
-foreach ($ipAddress in $ipAddresses) {
-    Write-Host "Adding route for $ipAddress via $nextHop"
-    $cidr = "$ipAddress/32"
-    New-NetRoute -DestinationPrefix $cidr -InterfaceIndex $adapter.ifIndex -NextHop $nextHop -RouteMetric 1 -AddressFamily IPv4 -PolicyStore ActiveStore
-    # -PolicyStore ActiveStore
+    foreach ($cidr in $rangeList) {
+        Write-Host "Adding route for $cidr via $nextHop"
+        New-NetRoute -DestinationPrefix $cidr -InterfaceIndex $adapter.ifIndex -NextHop $nextHop -RouteMetric 1 -AddressFamily IPv4 -PolicyStore ActiveStore
+        # -PolicyStore ActiveStore
+    }
 }
+if ($true) 
+{
+    foreach ($ipAddress in $ipAddresses) {
+        Write-Host "Adding route for $ipAddress via $nextHop"
+        $cidr = "$ipAddress/32"
+        New-NetRoute -DestinationPrefix $cidr -InterfaceIndex $adapter.ifIndex -NextHop $nextHop -RouteMetric 1 -AddressFamily IPv4 -PolicyStore ActiveStore
+        # -PolicyStore ActiveStore
+    }
 }
 Write-Host "find netroute and test connection after"
 foreach ($target in $config.targets) {

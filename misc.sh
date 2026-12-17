@@ -892,7 +892,8 @@ find . -regextype posix-extended -iregex ".*((.*compose.*\.y.?ml)|(Dockerfile)).
 
 find -iname '*.pem' | grep -v key | sed -Ee 's#^\./(.+)#certtool --fingerprint --hash=sha512 --infile=\1 ; certtool --fingerprint --hash=sha256 --infile=\1 #g'
 grep -iE 'thumb|finger' ../docker-compose.yml
-
+# all files
+grep -rlZ "Encounter" . | xargs -0 grep -lZ "Condition" | xargs -0 grep -lZ "DiagnosticReport" | xargs -0 grep -lZ "Patient" | xargs -0 grep -lZ "Observation" | xargs -0 grep -lZ "Procedure" | xargs -0 grep -lZ "Consent" | xargs -0 grep -l "Provenance"
 
 
 

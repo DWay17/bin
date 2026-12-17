@@ -18,25 +18,50 @@ function handle_one {
 	$fname = $args[0]
 	$basename = [System.IO.Path]::GetFileNameWithoutExtension($fname)
 	$dirname = [System.IO.Path]::GetDirectoryName($fname)
+	# skip path AppData\Local\Microsoft\Office and xxx
+	if ($dirname -like "*AppData\Local\Microsoft\Office*" -or $dirname -like "*C:\Users\trichter\AppData\Local\Programs\ArsClip\setup.exe*") {
+		Write-Host "Skipping $fname, in AppData\Local\Microsoft\Office or C:\Users\trichter\AppData\Local\Programs\ArsClip\setup.exe"
+		return
+	}
 	$ext = [System.IO.Path]::GetExtension($fname)
+	# skip if ext not exe or msi
+	if ($ext -notin ".exe", ".msi") {
+		Write-Host "Skipping $fname, not an exe or msi"
+		return
+	}
 	# get details from file
 	# (Get-Item 'C:\Path\To\YourFile.exe').VersionInfo | Select-Object ProductName, ProductVersion
 	$prod_name = (Get-Item $fname).VersionInfo.ProductName
+	$prod_name = $prod_name -replace '\s+', ''
+	Write-Output "prod_name $prod_name"
 	$version = (Get-Item $fname).VersionInfo.ProductVersion
+	$version = $version -replace '\s+', ''
+	Write-Output "version $version"
 	# contruct new name
 	$newname = $dirname
 	$newname += "\"
-	$newname += rem_chars $prod_name
-	$newname += "."
+	# if $prod_name not empty
+	if ($prod_name -ne "") {
+		$newname += rem_chars $prod_name
+		$newname += "."
+	}
 	$newname += $basename
 	$newname += "."
-	$newname += $version
-	$newname += "."
+	# if $prod_name not empty
+	if ($version -ne "") {
+		$newname += rem_chars $version
+		$newname += "."
+	}
 	$newname += $ext
 	# clrean up space -> _ and .. -> .
 	$newname = $newname -replace " ", "_"
 	$newname = $newname -replace "\.\.", "."
-	
+	$newname = $newname -replace "\.\.", "."
+	# skip if names doesn't change
+	if ($fname -eq $newname) {
+		Write-Host "Skipping $fname, name doesn't change"
+		return
+	}
 	# give out names
 	Write-Host "Old name: $fname"
 	write-Host "New name: $newname"
