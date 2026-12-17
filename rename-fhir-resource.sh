@@ -77,7 +77,7 @@ function rnmr () {
             # echo "MESSAGE_NAME $MESSAGE_NAME"
             NEWFILENAME=$(add2fn "$NEWFILENAME" "$MESSAGE_NAME")
         ;;
-    	ActivityDefinition|Binary|Condition|Consent|DiagnosticReport|DocumentReference|Encounter|Measure|Medication|MedicationAdministration|MedicationRequest|MedicationStatement|Observation|OperationDefinition|Organization|OrganizationAffiliation|Patient|Profil|Questionnaire|QuestionnaireResponse|ServiceRequest|Specimen|Task|)
+    	ActivityDefinition|Binary|Condition|Consent|DiagnosticReport|DocumentReference|Encounter|Measure|Medication|MedicationAdministration|MedicationRequest|MedicationStatement|Observation|OperationDefinition|Organization|OrganizationAffiliation|Patient|Profil|Questionnaire|QuestionnaireResponse|ServiceRequest|Specimen|Task)
             NEWFILENAME=$(add2fn "$NEWFILENAME" "$RTYPE")
         ;;
         *)
