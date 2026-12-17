@@ -81,14 +81,15 @@
 
 ["ID", "Status", "Identifier", "Name", "Address", "Managing Organization", "Last Updated"], 
 
-(.entry[] as $item |
-  ($item.resource.id // "") as $id
-  | ($item.resource.status // "") as $status
-  | ($item.resource.identifier[0].value // "") as $identifier
-  | ($item.resource.name // "") as $name
-  | ($item.resource.address // "") as $address
-  | ($item.resource.managingOrganization.reference // "" | split("/")[1]) as $managingOrganization
-  | ($item.resource.meta.lastUpdated // "") as $lastUpdated
+(
+  (.entry[]?.resource // .) as $item 
+  | ($item.id // "") as $id
+  | ($item.status // "") as $status
+  | ($item.identifier[0].value // "") as $identifier
+  | ($item.name // "") as $name
+  | ($item.address // "") as $address
+  | ($item.managingOrganization.reference // "" | split("/")[1]) as $managingOrganization
+  | ($item.meta.lastUpdated // "") as $lastUpdated
   | [$id, $status, $identifier, $name, $address, $managingOrganization, $lastUpdated]
 )
 

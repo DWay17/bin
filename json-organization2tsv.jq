@@ -70,13 +70,14 @@
 
 ["ID", "Active", "Identifier", "Name", "Endpoint", "Last Updated"],
 
-(.entry[] as $item |
-  ($item.resource.id // "") as $id
-  | ($item.resource.active // "") as $active
-  | ($item.resource.identifier[]? | select(.system == "http://dsf.dev/sid/organization-identifier").value // "") as $identifier
-  | ($item.resource.name // "") as $name
-  | ($item.resource.endpoint[]? | .reference // "" | split("/")[1]) as $endpoint
-  | ($item.resource.meta.lastUpdated // "") as $lastUpdated
+(
+  (.entry[]?.resource // .) as $item |
+  ($item.id // "") as $id
+  | ($item.active // "") as $active
+  | ($item.identifier[]? | select(.system == "http://dsf.dev/sid/organization-identifier").value // "") as $identifier
+  | ($item.name // "") as $name
+  | ($item.endpoint[]? | .reference // "" | split("/")[1]) as $endpoint
+  | ($item.meta.lastUpdated // "") as $lastUpdated
   #
   | [$id, $active, $identifier, $name, $endpoint, $lastUpdated]
 )
