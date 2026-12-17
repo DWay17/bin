@@ -9,20 +9,21 @@
   end
 )
 | {
-    id: .id,
+    # id: .id,
     status: .status,
-    class: (.class.code // .class.display),
+    # class: (.class.code // .class.display),
     encounterPeriod: .period,
     encounterStart: .period.start,
     encounterEnd: .period.end,
     locations: [
       .location[]? | {
         status: .status,
-        locationRef: .location.reference,
-        locationDisplay: .location.display,
+        # locationRef: .location.reference,
+        # locationDisplay: .location.display,
         locationPeriod: .period,
         locationStart: .period.start,
         locationEnd: .period.end
       }
     ]
   }
+  
