@@ -6,7 +6,7 @@ function add2fn () {
 	ADD="$2"
     # echo "add2fn ADD $ADD" >&2
 	ADD2=$(echo "$ADD" | sed -Ee 's#[^A-Za-z0-9._-]#-#g')
-	if [[ $IN == *"$ADD"* ]] ; then
+    if [[ $IN == *"$ADD2"* ]] ; then
 		OUT="${IN}";
 	else
 		OUT="${IN}-${ADD2}"
@@ -18,10 +18,21 @@ function add2fn () {
 function splt() {
 	echo -ne "splt $1\t"
 	FILE="$1"
-	if [ ! -f "$1" ] ; then
-		echo " no file"
-		return 1
-	fi
+    if [ ! -f "$FILE" ]; then
+        # check for char * at name end remove and check again 
+        if [[ "$FILE" == *"*" ]]; then
+            echo -ne "found * \t"
+            FILE="${FILE%\*}"
+            echo -ne "check for file $FILE\t"
+            if [ ! -f "$FILE" ]; then
+                echo "skipping $FILE (not a file)"
+                return 1
+            fi
+        else
+            echo "skipping $FILE (not a file)"
+            return 1
+        fi
+    fi
 	FILENAME=`basename "$FILE"`
 	# echo "FILENAME $FILENAME"
 	DIRNAME=`dirname "$FILE"`
@@ -35,11 +46,12 @@ function splt() {
 	echo -ne "$FILETYPE\t"
     if [[ "$FILETYPE" != *"JSON"* ]]; then
         echo "no JSON"
+        return 1
     fi
 	# grep for bundle
     if ! grep -Eiq '"resourceType": ?"Bundle"' "$FILE" ; then
 		echo "no bundle"
-    	return 1
+        return 1
     fi
 	echo -n "found bundle "
 	# split bundle into files
@@ -52,6 +64,22 @@ function splt() {
 
 		# get resourceType and id
 		RTYPE=$(jq -r .resourceType <<< "$RESOURCE")
+        case $RTYPE in
+            OrganizationAffiliation|Organization|Endpoint)
+                ;;
+            Task)
+                ;;
+            Condition|DiagnosticReport|Patient|Procedure|Provenance)
+                ;;
+            null)
+                # not a resource maybe a DELETE
+                echo -ne "N"
+                ;;
+            *)
+                echo -ne "RTYPE $RTYPE\t"
+                echo "RESOURCE $RESOURCE"
+                continue
+        esac
 		((COUNTR["$RTYPE"]++))
 
 		RID=$(jq -r .id <<< "$RESOURCE")
@@ -97,6 +125,7 @@ while getopts "m:s:e:" option; do
             ;;
     esac
 done
+
 # check for empty and set default
 if [ -z "$MAXDEPTH" ]; then
     MAXDEPTH=1
