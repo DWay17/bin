@@ -69,7 +69,9 @@ function splt() {
                 ;;
             Task)
                 ;;
-            Condition|DiagnosticReport|Patient|Procedure|Provenance|Consent|Observation)
+            Patient|Encounter|Provenance|Consent)
+                ;;
+            Condition|DiagnosticReport|Procedure|Observation)
                 ;;
             null)
                 # not a resource maybe a DELETE
