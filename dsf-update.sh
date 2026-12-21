@@ -10,6 +10,8 @@ LATEST_VER=$(curl -sI "$GIT_PROJ/releases/latest" | grep -i location | sed -Ee '
 echo "LATEST_VER=$LATEST_VER"
 MAJ_MIN_VER=$(echo $LATEST_VER | cut -d. -f1,2)
 echo "MAJ_MIN_VER=$MAJ_MIN_VER"
+MAJ_MIN_VER_REG=$(echo $MAJ_MIN_VER | sed -Ee 's#\.#\\.#g' -e 's#$#\\.[0-9]+$#g')
+echo "MAJ_MIN_VER_REG=$MAJ_MIN_VER_REG"
 # get type by hostname
 case $(hostname) in
     *dsf-bpe*) 
@@ -19,7 +21,7 @@ case $(hostname) in
        TYPE="fhir"
     ;;
     *)
-    echo "Unknown hostname"
+    echo "Unknown $(hostname)"
     exit 1
 esac
 # no root -> exit
@@ -29,5 +31,5 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 cd "/opt/$TYPE"
-cat $COMP_F | sed -e "s|^\([[:space:]]*image:[[:space:]]*\)ghcr\.io/datasharingframework/$TYPE:$MAJ_MIN_VER|\1ghcr.io/datasharingframework/fhir:$LATEST_VER|g" | grep image
+cat $COMP_F | sed -Ee "s|^([[:space:]]*image:[[:space:]]*)ghcr\.io/datasharingframework/$TYPE:$MAJ_MIN_VER|\1ghcr.io/datasharingframework/fhir:$LATEST_VER|g" | grep image
 
