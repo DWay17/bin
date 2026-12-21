@@ -10,7 +10,7 @@ LATEST_VER=$(curl -sI "$GIT_PROJ/releases/latest" | grep -i location | sed -Ee '
 
 echo "LATEST_VER=$LATEST_VER"
 # get type by hostname
-case hostname in
+case $(hostname) in
     *dsf-bpe*) 
        TYPE="bpe"
     ;;
