@@ -21,6 +21,12 @@ case hostname in
     echo "Unknown hostname"
     exit 1
 esac
+# no root -> exit
+if [ "$(id -u)" -ne 0 ]; then
+    echo ""
+    echo "This script must be run as root"
+    exit 1
+fi
 cd "/opt/$TYPE"
 cat $COMP_F | sed -e 's|^\([[:space:]]*image:[[:space:]]*\)ghcr\.io/datasharingframework/fhir:2\.1\.2|\1ghcr.io/datasharingframework/fhir:2.1.3|g'
 
