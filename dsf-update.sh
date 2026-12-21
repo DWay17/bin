@@ -31,7 +31,7 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 cd "/opt/$TYPE"
-cat $COMP_F | sed -Ee "s|^([[:space:]]*image:[[:space:]]*)ghcr\.io/datasharingframework/$TYPE:$MAJ_MIN_VER_REG|\1ghcr.io/datasharingframework/fhir:$LATEST_VER|g" | grep image
+cat $COMP_F | sed -Ee "s|^([[:space:]]*image:[[:space:]]*ghcr\.io/datasharingframework/$TYPE.*):$MAJ_MIN_VER_REG|\1:$LATEST_VER|g" | grep image
 
-sed -i".$TS" -Ee "s|^([[:space:]]*image:[[:space:]]*)ghcr\.io/datasharingframework/$TYPE:$MAJ_MIN_VER_REG|\1ghcr.io/datasharingframework/fhir:$LATEST_VER|g" $COMP_F
+sed -i".$TS" -Ee  "s|^([[:space:]]*image:[[:space:]]*ghcr\.io/datasharingframework/$TYPE.*):$MAJ_MIN_VER_REG|\1:$LATEST_VER|g" $COMP_F
 grep image: docker-compose*
