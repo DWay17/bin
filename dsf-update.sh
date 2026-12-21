@@ -33,3 +33,5 @@ fi
 cd "/opt/$TYPE"
 cat $COMP_F | sed -Ee "s|^([[:space:]]*image:[[:space:]]*)ghcr\.io/datasharingframework/$TYPE:$MAJ_MIN_VER_REG|\1ghcr.io/datasharingframework/fhir:$LATEST_VER|g" | grep image
 
+sed -i ".$TS" -Ee "s|^([[:space:]]*image:[[:space:]]*)ghcr\.io/datasharingframework/$TYPE:$MAJ_MIN_VER_REG|\1ghcr.io/datasharingframework/fhir:$LATEST_VER|g"
+grep image: docker-compose*
