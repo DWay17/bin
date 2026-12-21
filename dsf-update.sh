@@ -1,0 +1,26 @@
+#!/bin/sh
+# /cygdrive/c/Users/trichter/bin/dsf-update.sh
+#https://github.com/datasharingframework/dsf/releases/latest
+echo "dsf-update.sh"
+TS=$(date +%Y%m%d-%H%M%S)
+GIT_PROJ="https://github.com/datasharingframework/dsf"
+COMP_F="docker-compose.yml"
+# get VER from latest release HTTP/2 302 location
+LATEST_VER=$(curl -sI "$GIT_PROJ/releases/latest" | grep -i location | sed -Ee 's#.*tag/v##g' | tr -d '\r\n')
+
+echo "LATEST_VER=$LATEST_VER"
+# get type by hostname
+case hostname in
+    *dsf-bpe*) 
+       TYPE="bpe"
+    ;;
+    *dsf-fhir-ext*) 
+       TYPE="fhir"
+    ;;
+    *)
+    echo "Unknown hostname"
+    exit 1
+esac
+cd "/opt/$TYPE"
+cat $COMP_F | sed -e 's|^\([[:space:]]*image:[[:space:]]*\)ghcr\.io/datasharingframework/fhir:2\.1\.2|\1ghcr.io/datasharingframework/fhir:2.1.3|g'
+
