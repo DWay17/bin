@@ -7,8 +7,9 @@ GIT_PROJ="https://github.com/datasharingframework/dsf"
 COMP_F="docker-compose.yml"
 # get VER from latest release HTTP/2 302 location
 LATEST_VER=$(curl -sI "$GIT_PROJ/releases/latest" | grep -i location | sed -Ee 's#.*tag/v##g' | tr -d '\r\n')
-
 echo "LATEST_VER=$LATEST_VER"
+MAJ_MIN_VER=$(LATEST_VER | cut -d. -f1,2)
+echo "MAJ_MIN_VER=$MAJ_MIN_VER"
 # get type by hostname
 case $(hostname) in
     *dsf-bpe*) 
@@ -28,5 +29,5 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 cd "/opt/$TYPE"
-cat $COMP_F | sed -e 's|^\([[:space:]]*image:[[:space:]]*\)ghcr\.io/datasharingframework/fhir:2\.1\.2|\1ghcr.io/datasharingframework/fhir:2.1.3|g'
+cat $COMP_F | sed -e "s|^\([[:space:]]*image:[[:space:]]*\)ghcr\.io/datasharingframework/$TYPE:2\.1\.2|\1ghcr.io/datasharingframework/fhir:2.1.3|g" | grep image
 
